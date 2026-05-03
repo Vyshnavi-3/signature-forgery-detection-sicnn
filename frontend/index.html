@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Verification AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                @apply bg-slate-800/60 backdrop-blur-md border border-slate-700/50 shadow-xl;
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body
+    class="bg-gradient-to-br from-slate-900 to-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-primary selection:text-white">
+
+    <div class="max-w-5xl mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1
+                class="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent mb-4">
+                Signature Verification
+            </h1>
+            <p class="text-slate-400 text-lg">Compare two signatures using our advanced Siamese Neural Network.</p>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="grid md:grid-cols-2 gap-8 mb-8">
+            <!-- Upload Container A -->
+            <div class="glass rounded-2xl p-6 transition-transform hover:scale-[1.01] duration-300">
+                <h2 class="text-xl font-semibold mb-4 text-blue-300">Signature A (Genuine)</h2>
+                <div id="drop-zone-a"
+                    class="relative group border-2 border-dashed border-slate-600 hover:border-blue-500 rounded-xl bg-slate-800/30 transition-colors h-64 flex flex-col justify-center items-center overflow-hidden cursor-pointer">
+                    <input type="file" id="file-a" class="hidden" accept="image/*">
+                    <div id="placeholder-a" class="text-center p-4">
+                        <svg class="mx-auto h-12 w-12 text-slate-400 group-hover:text-blue-400 transition-colors mb-3"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <p class="text-sm text-slate-300 font-medium">Click to upload or drag and drop</p>
+                        <p class="text-xs text-slate-500 mt-1">PNG, JPG, JPEG</p>
+                    </div>
+                    <img id="preview-a" class="absolute inset-0 w-full h-full object-contain hidden bg-slate-900/50 p-2"
+                        src="" alt="Preview A">
+                    <button id="remove-a"
+                        class="absolute top-2 right-2 p-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-full hidden transition-colors z-10"
+                        title="Remove image">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Container B -->
+            <div class="glass rounded-2xl p-6 transition-transform hover:scale-[1.01] duration-300">
+                <h2 class="text-xl font-semibold mb-4 text-emerald-300">Signature B (To Verify)</h2>
+                <div id="drop-zone-b"
+                    class="relative group border-2 border-dashed border-slate-600 hover:border-emerald-500 rounded-xl bg-slate-800/30 transition-colors h-64 flex flex-col justify-center items-center overflow-hidden cursor-pointer">
+                    <input type="file" id="file-b" class="hidden" accept="image/*">
+                    <div id="placeholder-b" class="text-center p-4">
+                        <svg class="mx-auto h-12 w-12 text-slate-400 group-hover:text-emerald-400 transition-colors mb-3"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <p class="text-sm text-slate-300 font-medium">Click to upload or drag and drop</p>
+                        <p class="text-xs text-slate-500 mt-1">PNG, JPG, JPEG</p>
+                    </div>
+                    <img id="preview-b" class="absolute inset-0 w-full h-full object-contain hidden bg-slate-900/50 p-2"
+                        src="" alt="Preview B">
+                    <button id="remove-b"
+                        class="absolute top-2 right-2 p-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-full hidden transition-colors z-10"
+                        title="Remove image">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Controls & Action -->
+        <div class="glass rounded-2xl p-6 mx-auto max-w-2xl text-center">
+
+            <div class="mb-6 pb-6 border-b border-slate-700/50">
+                <div class="flex justify-between items-center mb-2">
+                    <label for="threshold" class="text-sm font-medium text-slate-300">Similarity Threshold: <span
+                            id="threshold-val" class="font-bold text-white">0.50</span></label>
+                </div>
+                <input type="range" id="threshold" min="0.1" max="0.9" step="0.05" value="0.5"
+                    class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                <div class="flex justify-between text-xs text-slate-500 mt-2">
+                    <span>Stricter</span>
+                    <span>More Lenient</span>
+                </div>
+            </div>
+
+            <button id="compare-btn"
+                class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white font-bold rounded-xl shadow-lg shadow-blue-900/20 transition-all focus:ring-4 focus:ring-blue-500/30 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed mx-auto">
+                <svg id="spinner" class="animate-spin -ml-1 mr-2 h-5 w-5 text-white hidden"
+                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                </svg>
+                <span id="btn-text">Compare Signatures</span>
+            </button>
+        </div>
+
+        <!-- Result Card -->
+        <div id="result-container" class="mt-8 transition-all duration-500 max-h-0 overflow-hidden opacity-0">
+            <div id="result-card"
+                class="glass rounded-2xl p-8 max-w-2xl mx-auto text-center border-t-4 border-transparent">
+                <h3 class="text-sm font-semibold tracking-wider text-slate-400 uppercase mb-2">Analysis Result</h3>
+
+                <div class="flex flex-col items-center justify-center py-4">
+                    <div id="verdict" class="text-4xl font-black mb-4">
+                        <!-- Similar / Not Similar -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 max-w-xs mx-auto text-left bg-slate-900/50 rounded-xl p-4">
+                    <div class="text-slate-400 text-sm">Similarity Score:</div>
+                    <div id="score-val" class="font-bold text-white text-right">0.00</div>
+
+                    <div class="text-slate-400 text-sm border-t border-slate-700 pt-2">Threshold:</div>
+                    <div id="used-threshold-val" class="font-bold text-white text-right border-t border-slate-700 pt-2">
+                        0.50</div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Error Toast -->
+    <div id="error-toast"
+        class="fixed bottom-4 right-4 bg-red-600 text-white px-6 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="error-msg">An error occurred.</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
